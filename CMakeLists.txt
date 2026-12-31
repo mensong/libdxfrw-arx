@@ -15,6 +15,19 @@ set(libdxfrw_headers
     src/libdwgr.h
     src/libdxfrw.h)
 file(GLOB libdxfrw_intern_sources src/intern/*.cpp)
+set(libdxfrw_arx_sources
+    src/arx/arx.cpp
+    src/arx/arx_entities.cpp
+    src/arx/arx_reader.cpp
+    src/arx/arx_writer.cpp)
+set(libdxfrw_arx_headers
+    src/arx/arx_adapter.h
+    src/arx/arx_base.h
+    src/arx/arx_database.h
+    src/arx/arx_entities.h
+    src/arx/arx_ge.h
+    src/arx/arx_object.h
+    src/arx/arx_tables.h)
 
 # Find iconv library
 if(WIN32)
@@ -33,10 +46,12 @@ else()
     endif()
 endif()
 
-add_library(dxfrw STATIC ${libdxfrw_sources} ${libdxfrw_intern_sources})
+add_library(dxfrw STATIC ${libdxfrw_sources} ${libdxfrw_intern_sources} ${libdxfrw_arx_sources})
+target_include_directories(dxfrw PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(dxfrw ${ICONV_LIBRARY})
 
 install(FILES ${libdxfrw_headers} DESTINATION include)
+install(FILES ${libdxfrw_arx_headers} DESTINATION include/arx)
 
 if(WIN32)
   install(TARGETS dxfrw
@@ -123,3 +138,8 @@ add_executable(test_dwg_decompress tests/test_dwg_decompress.cpp)
 target_include_directories(test_dwg_decompress PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(test_dwg_decompress dxfrw ${ICONV_LIBRARY})
 add_test(NAME DWGDecompressTests COMMAND test_dwg_decompress)
+
+add_executable(test_arx_adapter tests/test_arx_adapter.cpp)
+target_include_directories(test_arx_adapter PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/tests)
+target_link_libraries(test_arx_adapter dxfrw ${ICONV_LIBRARY})
+add_test(NAME ArxAdapterTests COMMAND test_arx_adapter)
